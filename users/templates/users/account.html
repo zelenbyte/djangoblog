@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5" style="max-width: 500px;">
+  <h2 class="mb-4">My Account</h2>
+
+  <!-- 🔹 Messages -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- 🔹 Update Form -->
+  <div class="card shadow-sm p-4">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label for="{{ user_form.username.id_for_label }}" class="form-label">Username</label>
+        <input type="text" name="{{ user_form.username.name }}" 
+               value="{{ user_form.username.value|stringformat:'s' }}" 
+               id="{{ user_form.username.id_for_label }}" 
+               class="form-control">
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ user_form.email.id_for_label }}" class="form-label">Email</label>
+        <input type="email" name="{{ user_form.email.name }}" 
+               value="{{ user_form.email.value|stringformat:'s' }}" 
+               id="{{ user_form.email.id_for_label }}" 
+               class="form-control">
+      </div>
+
+      <!-- Avatar Section -->
+      <div class="mb-3">
+        <label class="form-label">Avatar</label>
+        <div class="d-flex align-items-center">
+          {% if user.profile.avatar %}
+            <img src="{{ user.profile.avatar.url }}" 
+                alt="Avatar" 
+                class="rounded-circle border me-3" 
+                width="80" height="80" 
+                id="avatar-preview">
+          {% else %}
+            <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center me-3"
+                style="width: 80px; height: 80px;" id="avatar-preview">
+              <span class="text-muted">+</span>
+            </div>
+          {% endif %}
+
+          <!-- Buttons -->
+          <div class="d-flex gap-2">
+            <label class="btn btn-outline-primary mb-0">
+              {% if user.profile.avatar %}
+                Change Avatar
+              {% else %}
+                Add Avatar
+              {% endif %}
+              <input type="file" name="{{ profile_form.avatar.name }}" 
+                    id="{{ profile_form.avatar.id_for_label }}" 
+                    class="d-none" accept="image/*" onchange="previewAvatar(event)">
+            </label>
+
+            {% if user.profile.avatar %}
+              <button type="submit" name="remove_avatar" value="1" class="btn btn-danger">
+                Remove
+              </button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Update Account</button>
+      <a href="{% url 'password_change' %}" class="btn btn-outline-secondary ms-2">Change Password</a>
+    </form>
+  </div>
+</div>
+
+<!-- JS Preview -->
+<script>
+function previewAvatar(event) {
+  const [file] = event.target.files;
+  if (file) {
+    const preview = document.getElementById("avatar-preview");
+    if (preview.tagName === "IMG") {
+      preview.src = URL.createObjectURL(file);
+    } else {
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      img.className = "rounded-circle border me-3";
+      img.width = 80;
+      img.height = 80;
+      preview.replaceWith(img);
+      img.id = "avatar-preview";
+    }
+  }
+}
+</script>
+{% endblock %}

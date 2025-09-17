@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container text-center my-5" style="max-width: 600px;">
+  <h1 class="display-3 text-danger fw-bold">404</h1>
+  <h2 class="mb-3">Page Not Found</h2>
+  <p class="lead mb-4">Oops! The page you’re looking for doesn’t exist or may have been moved.</p>
+
+  <!-- 🔹 Large Search Form -->
+  <form action="{% url 'search' %}" method="get" class="mb-3">
+    <div class="input-group input-group-lg">
+      <input type="text" name="q" class="form-control" placeholder="Search our site..." required>
+      <button class="btn btn-outline-secondary" type="submit">
+        <i class="bi bi-search"></i> Search
+      </button>
+    </div>
+  </form>
+
+  <!-- 🔹 Go Home Button -->
+  <a href="/" class="btn btn-lg btn-primary w-100">
+    <i class="bi bi-house-door"></i> Go Home
+  </a>
+</div>
+{% endblock %}

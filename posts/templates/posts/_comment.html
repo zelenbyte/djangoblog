@@ -1,0 +1,62 @@
+<div class="mb-3 ms-{{ level|add:'2' }}">
+  <div class="d-flex align-items-start">
+    <!-- Avatar -->
+    <div class="me-2">
+      {% if comment.user.profile.avatar %}
+        <img src="{{ comment.user.profile.avatar.url }}" 
+             alt="{{ comment.user.username }}" 
+             class="rounded-circle" width="40" height="40">
+      {% else %}
+        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white fw-bold"
+             style="width:40px; height:40px;">
+          {{ comment.user.username|first|upper }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Comment Body -->
+    <div class="flex-grow-1">
+      <div class="bg-light rounded p-3 shadow-sm">
+        <h6 class="mb-1">
+          <strong>{{ comment.user.username }}</strong>
+          <small class="text-muted">• {{ comment.created_at|date:"M j, Y H:i" }}</small>
+        </h6>
+        <p class="mb-2">{{ comment.content }}</p>
+
+        {% if user.is_authenticated %}
+          <button class="btn btn-sm btn-outline-primary"
+                  onclick="document.getElementById('reply-form-{{ comment.id }}').classList.toggle('d-none'); return false;">
+            Reply
+          </button>
+
+          <!-- Hidden reply form -->
+          <div id="reply-form-{{ comment.id }}" class="d-none mt-2">
+            <form method="post" class="mt-2">
+              {% csrf_token %}
+              {{ form.content }}
+              <input type="hidden" name="parent_id" value="{{ comment.id }}">
+              <button type="submit" class="btn btn-sm btn-primary mt-2">Submit Reply</button>
+            </form>
+          </div>
+        {% endif %}
+
+        <!-- Show replies link -->
+        {% if comment.replies.count > 0 %}
+          <button class="btn btn-sm btn-link text-muted mt-2"
+                  onclick="document.getElementById('replies-{{ comment.id }}').classList.toggle('d-none'); return false;">
+            Show replies ({{ comment.replies.count }})
+          </button>
+        {% endif %}
+      </div>
+
+      <!-- Child Replies (hidden by default) -->
+      {% if comment.replies.count > 0 %}
+        <div id="replies-{{ comment.id }}" class="d-none mt-3 ms-4">
+          {% for reply in comment.replies.all %}
+            {% include "posts/_comment.html" with comment=reply level=level|add:1 %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

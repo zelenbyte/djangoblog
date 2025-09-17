@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-4">
+  <div class="row g-4">
+    <!-- 📌 Main Content -->
+    <div class="col-lg-8">
+      <h2 class="mb-4">Posts tagged <span class="text-primary">"{{ tag.name }}"</span></h2>
+
+      {% for post in posts %}
+        <a href="{% url 'post_detail' post.slug %}" class="post-card-link text-decoration-none">
+          <div class="card mb-4 post-card">
+            <div class="row g-0">
+              <!-- Image -->
+              <div class="col-md-4">
+                {% if post.image %}
+                  <img src="{{ post.image.url }}" class="img-fluid rounded-start h-100 w-100 object-fit-cover" alt="{{ post.title }}">
+                {% elif post.media_image and post.media_image.file %}
+                  <img src="{{ post.media_image.file.url }}" class="img-fluid rounded-start h-100 w-100 object-fit-cover" alt="{{ post.title }}">
+                {% else %}
+                  <div class="bg-light d-flex align-items-center justify-content-center h-100 rounded-start">
+                    <span class="text-muted">No Image</span>
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- Content -->
+              <div class="col-md-8 d-flex align-items-center">
+                <div class="card-body">
+                  <h5 class="card-title mb-0">{{ post.title }}</h5>
+                  <p class="card-text text-muted small mt-2">{{ post.content|safe|truncatewords:25 }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      {% empty %}
+        <p class="alert alert-info">No posts with this tag yet.</p>
+      {% endfor %}
+
+      <!-- Pagination -->
+      {% include "posts/_pagination.html" with page_obj=posts %}
+    </div>
+
+    <!-- 📌 Sidebar -->
+    <div class="col-lg-4">
+      {% include "posts/_sidebar.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}

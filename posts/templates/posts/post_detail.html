@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-4">
+  <div class="row g-4">
+    <!-- 📌 Main Post Content -->
+    <div class="col-lg-8">
+      <!-- Post Title -->
+      <h1 class="mb-3 h2 fw-bold">{{ post.title }}</h1>
+
+      <!-- Author Info -->
+      <div class="d-flex align-items-center mb-3 text-muted">
+        {% if post.author.profile.avatar %}
+          <img src="{{ post.author.profile.avatar.url }}" 
+               alt="{{ post.author.get_full_name|default:post.author.username }}" 
+               class="rounded-circle me-2" 
+               width="40" height="40">
+        {% else %}
+          <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-2" 
+               style="width:40px; height:40px;">
+            <span class="text-white fw-bold">
+              {{ post.author.first_name|first|default:post.author.username|first }}
+            </span>
+          </div>
+        {% endif %}
+        <div>
+          <div class="fw-semibold">
+            {{ post.author.first_name }} {{ post.author.last_name }}
+          </div>
+          <small>{{ post.created_at|date:"F j, Y" }}</small>
+        </div>
+      </div>
+
+      <!-- Category -->
+      {% if post.category %}
+        <p>Category:
+          <span class="badge bg-primary">
+            <a href="{% url 'category_posts' post.category.slug %}" class="text-white text-decoration-none">
+              {{ post.category.name }}
+            </a>
+          </span>
+        </p>
+      {% endif %}
+
+      <!-- Image -->
+      {% if post.image %}
+        <img src="{{ post.image.url }}" class="img-fluid rounded mb-3" alt="{{ post.title }}">
+      {% elif post.media_image and post.media_image.file %}
+        <img src="{{ post.media_image.file.url }}" class="img-fluid rounded mb-3" alt="{{ post.title }}">
+      {% else %}
+          <div class="bg-light d-flex align-items-center justify-content-center" 
+              style="height: 470px;">
+            <span class="text-muted">No Image</span>
+          </div>
+      {% endif %}
+
+      <!-- Content -->
+      <p class="lead">{{ post.content|safe }}</p>
+
+      <!-- Tags -->
+      {% if post.tags.all %}
+        <p>Tags:
+          {% for tag in post.tags.all %}
+            <a href="{% url 'tag_posts' tag.slug %}" class="badge bg-secondary text-decoration-none">
+              {{ tag.name }}
+            </a>
+          {% endfor %}
+        </p>
+      {% endif %}
+
+      <hr class="my-4">
+
+      <!-- Comments -->
+      <h3 class="mb-3">Comments</h3>
+      <div class="list-group mb-4">
+        {% for comment in comments %}
+          {% if not comment.parent %}
+            {% include "posts/_comment.html" with comment=comment level=0 %}
+          {% endif %}
+        {% empty %}
+          <p class="text-muted">No comments yet.</p>
+        {% endfor %}
+      </div>
+
+      <!-- Comment Form -->
+      {% if user.is_authenticated %}
+        <h3 class="mb-3">Leave a Comment</h3>
+        <form method="post" class="mb-4">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+      {% else %}
+        <p class="alert alert-info">
+          You must <a href="{% url 'login' %}?next={{ request.path }}">login</a> to leave a comment.
+        </p>
+      {% endif %}
+    </div>
+
+    <!-- 📌 Sidebar -->
+    <div class="col-lg-4">
+      {% include "posts/_sidebar.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}

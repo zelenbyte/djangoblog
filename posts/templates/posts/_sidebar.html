@@ -1,0 +1,129 @@
+{% load custom_filters %}
+
+<!-- 📊 Popular Posts -->
+<div class="card mb-4 border-0 shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title fw-bold mb-3 text-primary">📊 Popular Posts</h5>
+    <ul class="list-unstyled mb-0">
+      {% for popular in popular_posts %}
+        <li class="mb-3 d-flex align-items-center">
+          <!-- Time Ago -->
+          <div class="me-3 text-center" style="min-width: 50px;">
+            {% with popular.created_at|simple_timesince_parts as parts %}
+              {% if parts %}
+                {% if parts.1 == "just now" %}
+                  <div class="text-primary small">{{ parts.1 }}</div>
+                {% else %}
+                  <div class="fw-bold text-primary" style="font-size: 1.3rem; line-height: 1;">
+                    {{ parts.0 }}
+                  </div>
+                  <div class="text-primary small" style="line-height: 1;">
+                    {{ parts.1 }}
+                  </div>
+                {% endif %}
+              {% endif %}
+            {% endwith %}
+          </div>
+
+          <!-- Post Content -->
+          <div class="flex-grow-1">
+            <a href="{% url 'post_detail' popular.slug %}" class="d-block text-dark fw-semibold text-decoration-none">
+              {{ popular.title|truncatechars:65 }}
+            </a>
+            <small class="text-muted">{{ popular.views }} views</small>
+          </div>
+        </li>
+      {% empty %}
+        <li class="text-muted">No popular posts yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+
+<!-- 💬 Most Commented Posts -->
+<div class="card mb-4 border-0 shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title fw-bold mb-3 text-primary">💬 Most Commented</h5>
+    <ul class="list-unstyled mb-0">
+      {% for commented in commented_posts %}
+        <li class="mb-3 d-flex align-items-center">
+          <!-- Order Number -->
+          <div class="me-3 text-center" style="min-width: 40px;">
+            <div class="fw-bold text-primary" style="font-size: 1.3rem; line-height: 1;">
+              {{ forloop.counter }}
+            </div>
+          </div>
+
+          <!-- Post Content -->
+          <div class="flex-grow-1">
+            <a href="{% url 'post_detail' commented.slug %}" class="d-block text-dark fw-semibold text-decoration-none">
+              {{ commented.title|truncatechars:65 }}
+            </a>
+            <small class="text-muted">{{ commented.num_comments }} comment{{ commented.num_comments|pluralize }}</small>
+          </div>
+        </li>
+      {% empty %}
+        <li class="text-muted">No commented posts yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<!-- 🏆 Top Categories -->
+<div class="card mb-4 border-0 shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title fw-bold mb-3 text-primary">🏆 Top Categories</h5>
+    <ul class="list-unstyled mb-0">
+      {% for category in categories %}
+        <li class="mb-3 d-flex align-items-center">
+          <!-- Order Number -->
+          <div class="me-3 text-center" style="min-width: 40px;">
+            <div class="fw-bold text-primary" style="font-size: 1.3rem; line-height: 1;">
+              {{ forloop.counter }}
+            </div>
+          </div>
+
+          <!-- Category Content -->
+          <div class="flex-grow-1">
+            <a href="{% url 'category_posts' category.slug %}" class="d-block text-dark fw-semibold text-decoration-none">
+              {{ category.name }}
+            </a>
+            <small class="text-muted">({{ category.num_posts }} post{{ category.num_posts|pluralize }})</small>
+          </div>
+        </li>
+      {% empty %}
+        <li class="text-muted">No categories yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<!-- 🏷️ Top Tags -->
+<div class="card mb-4 border-0 shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title fw-bold mb-3 text-primary">🏷️ Top Tags</h5>
+    <ul class="list-unstyled mb-0">
+      {% for tag in tags %}
+        <li class="mb-3 d-flex align-items-center">
+          <!-- Order Number -->
+          <div class="me-3 text-center" style="min-width: 40px;">
+            <div class="fw-bold text-primary" style="font-size: 1.3rem; line-height: 1;">
+              {{ forloop.counter }}
+            </div>
+          </div>
+
+          <!-- Tag Content -->
+          <div class="flex-grow-1">
+            <a href="{% url 'tag_posts' tag.slug %}" class="d-block text-dark fw-semibold text-decoration-none">
+              {{ tag.name }}
+            </a>
+            <small class="text-muted">({{ tag.num_posts }} post{{ tag.num_posts|pluralize }})</small>
+          </div>
+        </li>
+      {% empty %}
+        <li class="text-muted">No tags yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
